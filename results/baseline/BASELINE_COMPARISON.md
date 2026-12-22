@@ -91,7 +91,7 @@ Toàn bộ kết quả được đánh giá độc lập trên tập **Test (1.0
 | **Design Accuracy** | 71.00% | 75.80% | **78.10%** | LinearSVC cao hơn LR (+2.30%) |
 | **Price Accuracy** | 88.10% | 92.20% | **92.70%** | LinearSVC cao hơn LR (+0.50%) |
 | **Độ chính xác (Accuracy) TB** | 76.66% | 82.46% | **83.96%** 🎯 | **LinearSVC dẫn đầu cả 5/5 khía cạnh về Accuracy** |
-| **Thời gian huấn luyện (5.000 mẫu)** | **~0.17 giây** | ~1.45 giây | **~0.36 giây** | LinearSVC nhanh gấp **~4 lần** Logistic Regression |
+| **Thời gian huấn luyện (5.000 mẫu)** | < 1 giây | vài giây | ~1 giây | Cả 3 đều chỉ mất vài giây trên CPU; LR chậm nhất. Giá trị tuyệt đối dao động theo trạng thái máy |
 | **Tốc độ suy luận / câu** | < 0.2 ms | < 0.2 ms | < 0.2 ms | Cả 3 tương đương nhau (> 5.000 câu/giây trên CPU). Trung vị 20 lần đo sau warm-up; giá trị tuyệt đối dao động ~0.03–0.16 ms tùy trạng thái máy |
 | **Dung lượng lưu trữ mô hình** | 3.59 MB | 1.99 MB | **1.99 MB** | Rất gọn nhẹ, không yêu cầu GPU |
 
@@ -109,7 +109,7 @@ Cả LinearSVC và Logistic Regression đều giải bài toán **Tối ưu hóa
 | **Design** | **58** iterations | **66** iterations | N/A (Ước lượng đóng) | ✅ **Hội tụ 100%** (Mức giảm hàm mục tiêu $\le 10^{-4}$) |
 | **Price** | **50** iterations | **54** iterations | N/A (Ước lượng đóng) | ✅ **Hội tụ 100%** (Mức giảm hàm mục tiêu $\le 10^{-4}$) |
 | **Trung bình** | **71.0** iterations | **59.6** iterations | **0** (Không lặp) | Dừng sớm dưới 6% – 7% giới hạn `max_iter` |
-| **Thời gian train** | **~0.36 giây** | **~1.45 giây** | **~0.17 giây** | Cả hai tối ưu siêu tốc trên CPU |
+| **Thời gian train** | ~1 giây | vài giây | < 1 giây | Cả hai tối ưu nhanh trên CPU (dao động theo trạng thái máy) |
 
 * **Kiểm chứng hội tụ LinearSVC (Solver LIBLINEAR):** Giải bài toán đối ngẫu bằng thuật toán Coordinate Descent. Điều kiện dừng $\|\nabla f(\mathbf{w})\| \le 10^{-4}$ đạt được chỉ sau **50 đến 113 iterations** (chưa tới 6% trần `max_iter=2000`).
 * **Kiểm chứng hội tụ Logistic Regression (Solver L-BFGS):** Tối ưu hóa bậc 2 bằng thuật toán Quasi-Newton xấp xỉ ma trận Hessian. Mức giảm tương đối của hàm mục tiêu đạt ngưỡng dừng $10^{-4}$ chỉ sau **42 đến 68 iterations** (chưa tới 7% trần `max_iter=1000`).
@@ -149,7 +149,7 @@ Cả LinearSVC và Logistic Regression đều giải bài toán **Tối ưu hóa
      * Price: **92.70%** (so với 92.20% của LR)
      * **Trung bình: 83.96%** (so với 82.46% của LR).
   3. **Nguyên lý Tối ưu hóa Khoảng biên (Maximum Margin Principle):** Trong không gian đặc trưng TF-IDF 10.000 chiều rất thưa, siêu phẳng của LinearSVC chỉ phụ thuộc vào các Support Vectors (các điểm biên), giúp kiểm soát rủi ro cấu trúc (*Structural Risk Minimization*) và ít bị kéo lệch bởi các điểm nhiễu ngoại lai so với hàm Log-loss của LR.
-  4. **Tốc độ huấn luyện siêu tốc:** Solver LIBLINEAR Dual Coordinate Descent chỉ mất **~0.36 giây** trên CPU.
+  4. **Tốc độ huấn luyện siêu tốc:** Solver LIBLINEAR Dual Coordinate Descent chỉ mất khoảng **1 giây** trên CPU.
 
 ---
 
@@ -224,7 +224,7 @@ flowchart TD
 #### Tại sao có thể chọn Phương án B?
 1. **Bản chất bài toán Sentence-level ABSA đòi hỏi dự đoán trọn vẹn:** Đánh giá đúng 4 khía cạnh nhưng sai 1 khía cạnh trên cùng một câu vẫn bị tính là dự đoán lỗi. LinearSVC vượt trội Logistic Regression về tỷ lệ đoán đúng toàn bộ vector 5 chiều (**43.20% vs 40.90% trên Test**, và **48.10% vs 43.90% trên Dev**).
 2. **Độ chính xác (Accuracy) trung bình cao nhất (83.96%):** Dẫn đầu ở cả 5/5 khía cạnh.
-3. **Cơ chế Maximum Margin vững chắc trong không gian thưa 10.000 chiều:** Kiểm soát rủi ro cấu trúc tốt hơn hàm Log-loss và thời gian huấn luyện nhanh gấp ~4 lần (~0.36s vs ~1.45s).
+3. **Cơ chế Maximum Margin vững chắc trong không gian thưa 10.000 chiều:** Kiểm soát rủi ro cấu trúc tốt hơn hàm Log-loss và thời gian huấn luyện nhanh hơn LR.
 
 #### Đoạn văn chuẩn học thuật (Academic wording) đưa vào báo cáo nếu chọn Phương án B:
 > *"Mặc dù Logistic Regression đạt điểm Macro-F1 nhỉnh hơn 1.06% nhờ tối ưu hóa phân phối xác suất trơn, bài toán Phân tích Cảm xúc Đa khía cạnh cấp câu đòi hỏi tính chuẩn xác đồng thời trên toàn bộ vector 5 chiều của phát ngôn. Do đó, nhóm nghiên cứu lựa chọn **TF-IDF + LinearSVC** làm **Mô hình Baseline chính thức** nhờ đạt chỉ số khớp hoàn toàn cao nhất (**43.20% Exact Match Ratio** trên Test và **48.10%** trên Dev), cùng độ chính xác trung bình dẫn đầu (**83.96% Accuracy**). Nguyên lý Khoảng biên Cực đại (Maximum Margin) của LinearSVC giúp mô hình duy trì tính ổn định vượt trội trước các đặc trưng nhiễu trong không gian TF-IDF thưa 10.000 chiều."*
