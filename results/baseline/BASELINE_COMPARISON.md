@@ -135,7 +135,7 @@ Cả LinearSVC và Logistic Regression đều giải bài toán **Tối ưu hóa
      * Khía cạnh **General**: F1 đạt **58.94%** (cao hơn LinearSVC 57.65%).
      * Khía cạnh **Design**: F1 đạt **64.98%** (cao hơn LinearSVC 64.14%).
      * Khía cạnh **Price**: F1 đạt **62.33%** (cao hơn LinearSVC 61.68%).
-* **Hạn chế:** Exact Match Ratio thấp hơn LinearSVC 2.30% (40.90% vs 43.20%) và thời gian huấn luyện lâu hơn gấp ~4 lần (~1.45s vs ~0.36s).
+* **Hạn chế:** Exact Match Ratio thấp hơn LinearSVC 2.30% (40.90% vs 43.20%) và thời gian huấn luyện lâu hơn LinearSVC (dù vẫn chỉ vài giây trên CPU).
 
 ### 5.3. LinearSVC - Ưu thế khoảng biên cực đại & dẫn đầu về Exact Match
 * **Hiệu năng:** Mean Macro-F1 = **64.78%**, Exact Match = **43.20%** (Cao nhất), Accuracy TB = **83.96%** (Cao nhất).
