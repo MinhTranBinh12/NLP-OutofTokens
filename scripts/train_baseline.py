@@ -132,21 +132,34 @@ def evaluate_model(
     model: Union[BaselineSVCModel, BaselineLogisticRegressionModel, BaselineNaiveBayesModel],
     comments: List[str],
     y_true: np.ndarray,
-    split_name: str = "Tập Dữ Liệu"
+    split_name: str = "Tập Dữ Liệu",
+    timing_runs: int = 20,
 ) -> Tuple[Dict[str, float], np.ndarray, float]:
-    """Đánh giá mô hình bằng hệ thống độ đo chuẩn chung (src/metrics.py)."""
+    """Đánh giá mô hình bằng hệ thống độ đo chuẩn chung (src/metrics.py).
+
+    Tốc độ suy luận: chạy 1 lần khởi động (warm-up, không tính giờ) rồi đo
+    `timing_runs` lần predict trên toàn bộ tập, lấy trung vị để tránh nhiễu
+    do máy bận hoặc cache nguội.
+    """
     print(f"\n{'='*60}")
     print(f"📊 KẾT QUẢ ĐỘ ĐO CHUẨN (src/metrics.py) - {split_name.upper()}")
     print(f"{'='*60}")
 
-    start_time = time.perf_counter()
-    y_pred = model.predict(comments)
-    elapsed_time = time.perf_counter() - start_time
-    ms_per_sentence = (elapsed_time * 1000.0) / max(len(comments), 1)
+    n = max(len(comments), 1)
+    y_pred = model.predict(comments)  # warm-up, cũng là dự đoán dùng để tính độ đo
+    run_ms = []
+    for _ in range(max(timing_runs, 1)):
+        start_time = time.perf_counter()
+        model.predict(comments)
+        run_ms.append((time.perf_counter() - start_time) * 1000.0 / n)
+    ms_per_sentence = float(np.median(run_ms))
 
     metrics = sentence_level_metrics(y_true, y_pred)
     print(format_metrics(metrics))
-    print(f"⏱️ Tốc độ suy luận: {ms_per_sentence:.4f} ms/câu (~{1000.0/ms_per_sentence:.0f} câu/giây)")
+    print(
+        f"⏱️ Tốc độ suy luận (trung vị {len(run_ms)} lần đo, sau warm-up): {ms_per_sentence:.4f} ms/câu "
+        f"(~{1000.0/ms_per_sentence:.0f} câu/giây; min {min(run_ms):.4f}, max {max(run_ms):.4f})"
+    )
     print(f"{'='*60}\n")
 
     print(f"--- BÁO CÁO CHI TIẾT TỪNG LỚP ({split_name}) ---")
@@ -506,8 +519,12 @@ def train_single_model(
     model.save(save_path)
 
     # Đánh giá
-    dev_results, y_dev_pred, dev_ms = evaluate_model(model, dev_texts, y_dev, split_name=f"{model_name} - Dev")
-    test_results, y_test_pred, test_ms = evaluate_model(model, test_texts, y_test, split_name=f"{model_name} - Test")
+    dev_results, y_dev_pred, dev_ms = evaluate_model(
+        model, dev_texts, y_dev, split_name=f"{model_name} - Dev", timing_runs=args.timing_runs
+    )
+    test_results, y_test_pred, test_ms = evaluate_model(
+        model, test_texts, y_test, split_name=f"{model_name} - Test", timing_runs=args.timing_runs
+    )
 
     conf_matrices = per_aspect_confusion(y_test, y_test_pred)
 
@@ -605,6 +622,7 @@ def main():
     parser.add_argument("--C", type=float, default=0.7, help="Hệ số điều chuẩn C cho LinearSVC")
     parser.add_argument("--lr_C", type=float, default=1.0, help="Hệ số điều chuẩn C cho Logistic Regression")
     parser.add_argument("--nb_alpha", type=float, default=0.1, help="Hệ số smoothing alpha cho Naive Bayes")
+    parser.add_argument("--timing_runs", type=int, default=20, help="Số lần đo tốc độ suy luận (sau 1 lần warm-up); lấy trung vị")
 
     args = parser.parse_args()
 

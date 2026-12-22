@@ -88,7 +88,7 @@ Hệ thống thống nhất chuẩn biểu diễn vector 5 chiều đồng bộ:
 | **Price** | 88.10% | 54.31% |
 | **MEAN ASPECT MACRO-F1** | — | **51.87%** |
 | **EXACT MATCH RATIO** | **26.70%** | — |
-| **TỐC ĐỘ SUY LUẬN** | — | **0.1638 ms / câu** (~6,106 câu/giây) |
+| **TỐC ĐỘ SUY LUẬN** | — | **0.1600 ms / câu** (~6,251 câu/giây) |
 
 ### 2.5. File `test_confusion.json` - Ma trận nhầm lẫn 4x4
 
@@ -152,4 +152,4 @@ Negative (3):             7         3         1         0
 ## 3. Nhận Xét & Đánh Giá Toàn Diện Mô Hình
 * **Tổng quan hiệu năng:** Mô hình đạt **Mean Aspect Macro-F1 = 51.87%** và **Exact Match Ratio = 26.70%**.
 * **Độ lệch Dev - Test:** Dev Macro-F1 (52.61%) vs Test Macro-F1 (51.87%), chênh lệch 0.74%.
-* **Tốc độ suy luận:** Đạt 0.1638 ms/câu, cực nhanh và đáp ứng tốt điều kiện môi trường tài nguyên thấp.
+* **Tốc độ suy luận:** Đạt 0.1600 ms/câu, cực nhanh và đáp ứng tốt điều kiện môi trường tài nguyên thấp.

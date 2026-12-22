@@ -11,6 +11,6 @@
   "Price_acc": 0.922,
   "mean_aspect_macro_f1": 0.6583582653279638,
   "exact_match_ratio": 0.409,
-  "inference_ms_per_sentence": 0.07778210000014951,
+  "inference_ms_per_sentence": 0.08680015000027197,
   "best_epoch": 1
 }

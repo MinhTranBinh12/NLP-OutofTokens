@@ -92,7 +92,7 @@ Toàn bộ kết quả được đánh giá độc lập trên tập **Test (1.0
 | **Price Accuracy** | 88.10% | 92.20% | **92.70%** | LinearSVC cao hơn LR (+0.50%) |
 | **Độ chính xác (Accuracy) TB** | 76.66% | 82.46% | **83.96%** 🎯 | **LinearSVC dẫn đầu cả 5/5 khía cạnh về Accuracy** |
 | **Thời gian huấn luyện (5.000 mẫu)** | **~0.17 giây** | ~1.45 giây | **~0.36 giây** | LinearSVC nhanh gấp **~4 lần** Logistic Regression |
-| **Tốc độ suy luận / câu** | **~0.026 ms** | ~0.027 ms | **~0.027 ms** | Cả 3 đều đạt tốc độ siêu tốc (> 37.000 câu/giây trên CPU) |
+| **Tốc độ suy luận / câu** | < 0.2 ms | < 0.2 ms | < 0.2 ms | Cả 3 tương đương nhau (> 5.000 câu/giây trên CPU). Trung vị 20 lần đo sau warm-up; giá trị tuyệt đối dao động ~0.03–0.16 ms tùy trạng thái máy |
 | **Dung lượng lưu trữ mô hình** | 3.59 MB | 1.99 MB | **1.99 MB** | Rất gọn nhẹ, không yêu cầu GPU |
 
 ---

@@ -35,7 +35,7 @@
         "converged": true
       }
     },
-    "train_duration_seconds": 0.3444,
+    "train_duration_seconds": 1.344,
     "dev_Material_macro_f1": 0.7573618735810014,
     "dev_Material_acc": 0.849,
     "dev_General_macro_f1": 0.6161581699772769,
